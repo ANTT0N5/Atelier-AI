@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atelier IA · Estilista personal con IA</title>
+  <meta name="description" content="Sube una foto y la IA analiza tu colorimetría, edita tu imagen cambiando solo pelo, ropa o accesorios, y te propone sus 3 combinaciones favoritas. Tu foto nunca se almacena." />
+  <meta name="theme-color" content="#1c1917" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Atelier IA · Estilista personal con IA" />
+  <meta property="og:description" content="Colorimetría + Try-On virtual con IA. Tu foto nunca se almacena." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+
+  <style>
+    /* ---------- Reset & base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+      color: #1c1917;
+      background: #fafaf9;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: "SF Mono", "Monaco", "Menlo", "Consolas", monospace; }
+
+    /* ---------- Layout ---------- */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 96px 0; }
+    @media (max-width: 640px) { section { padding: 64px 0; } }
+
+    /* ---------- Header ---------- */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250, 250, 249, 0.8);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid #e7e5e4;
+    }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .logo-mark {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #1c1917; color: #fff;
+      display: grid; place-items: center;
+    }
+    .logo-mark svg { width: 16px; height: 16px; }
+    .logo-text { font-size: 15px; letter-spacing: -0.01em; }
+    .logo-sub { font-size: 11px; color: #78716c; margin-top: -2px; }
+    .header-cta {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px;
+      background: #1c1917; color: #fff;
+      font-size: 13px; font-weight: 500;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .header-cta:hover { background: #292524; transform: translateY(-1px); }
+
+    /* ---------- Hero ---------- */
+    .hero { text-align: center; padding: 120px 0 80px; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: #f5f5f4; border: 1px solid #e7e5e4;
+      font-size: 12px; color: #57534e; letter-spacing: 0.02em;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      line-height: 1.05; letter-spacing: -0.03em;
+      font-weight: 600; margin: 0 0 24px;
+    }
+    h1 .muted { color: #78716c; }
+    .lead {
+      font-size: clamp(16px, 2vw, 19px);
+      color: #57534e; max-width: 640px; margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+    .hero-actions {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 24px; border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .btn-primary { background: #1c1917; color: #fff; }
+    .btn-primary:hover { background: #292524; transform: translateY(-1px); }
+    .btn-secondary { background: #fff; color: #1c1917; border-color: #e7e5e4; }
+    .btn-secondary:hover { border-color: #1c1917; transform: translateY(-1px); }
+    .btn svg { width: 16px; height: 16px; }
+
+    /* ---------- Privacy banner ---------- */
+    .privacy-banner {
+      display: inline-flex; align-items: flex-start; gap: 10px;
+      max-width: 560px; margin: 0 auto; padding: 14px 18px;
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px;
+      text-align: left;
+    }
+    .privacy-banner svg { width: 18px; height: 18px; color: #dc2626; flex-shrink: 0; margin-top: 2px; }
+    .privacy-banner p { margin: 0; font-size: 13px; color: #991b1b; line-height: 1.55; }
+    .privacy-banner strong { color: #7f1d1d; }
+
+    /* ---------- Section titles ---------- */
+    .section-title { text-align: center; margin-bottom: 56px; }
+    .section-title h2 {
+      font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em;
+      font-weight: 600; margin: 0 0 12px;
+    }
+    .section-title p { color: #78716c; margin: 0; font-size: 16px; }
+
+    /* ---------- Features grid ---------- */
+    .features-grid {
+      display: grid; gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    .feature-card {
+      background: #fff; border: 1px solid #e7e5e4; border-radius: 16px;
+      padding: 28px; transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .feature-card:hover { border-color: #1c1917; transform: translateY(-2px); }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: #f5f5f4; display: grid; place-items: center;
+      margin-bottom: 18px;
+    }
+    .feature-icon svg { width: 22px; height: 22px; color: #1c1917; }
+    .feature-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+    .feature-card p { margin: 0; color: #57534e; font-size: 14px; line-height: 1.6; }
+
+    /* ---------- Steps ---------- */
+    .steps-grid {
+      display: grid; gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .step-card {
+      background: #fff; border: 1px solid #e7e5e4; border-radius: 16px;
+      padding: 28px; position: relative;
+    }
+    .step-num {
+      font-family: "SF Mono", monospace; font-size: 12px;
+      color: #a8a29e; margin-bottom: 12px; letter-spacing: 0.05em;
+    }
+    .step-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+    .step-card p { margin: 0; color: #57534e; font-size: 14px; line-height: 1.6; }
+
+    /* ---------- Architecture diagram ---------- */
+    .arch-card {
+      background: #1c1917; color: #fafaf9; border-radius: 20px;
+      padding: 40px; overflow-x: auto;
+    }
+    .arch-card h3 { margin: 0 0 24px; font-size: 18px; font-weight: 600; color: #fafaf9; }
+    .arch-diagram {
+      font-family: "SF Mono", monospace; font-size: 12.5px; line-height: 1.65;
+      color: #d6d3d1; white-space: pre;
+    }
+    .arch-diagram .accent { color: #fbbf24; }
+    .arch-diagram .ok { color: #86efac; }
+    @media (max-width: 640px) { .arch-diagram { font-size: 11px; } }
+
+    /* ---------- Screenshot ---------- */
+    .screenshot-wrap {
+      background: #fff; border: 1px solid #e7e5e4; border-radius: 16px;
+      padding: 12px; box-shadow: 0 20px 40px -20px rgba(28, 25, 23, 0.15);
+    }
+    .screenshot-wrap img { border-radius: 8px; width: 100%; height: auto; }
+    .screenshot-caption {
+      text-align: center; color: #78716c; font-size: 13px; margin-top: 16px;
+    }
+
+    /* ---------- Code block ---------- */
+    .code-block {
+      background: #1c1917; color: #e7e5e4; border-radius: 12px;
+      padding: 20px 24px; overflow-x: auto;
+      font-family: "SF Mono", monospace; font-size: 13px; line-height: 1.7;
+      margin: 16px 0;
+    }
+    .code-block .comment { color: #78716c; }
+    .code-block .key { color: #fbbf24; }
+    .code-block .str { color: #86efac; }
+
+    /* ---------- Tech grid ---------- */
+    .tech-grid {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    .tech-item {
+      background: #fff; border: 1px solid #e7e5e4; border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .tech-item .label { font-size: 11px; color: #78716c; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .tech-item .value { font-size: 14px; font-weight: 500; }
+
+    /* ---------- CTA ---------- */
+    .cta-section {
+      text-align: center; padding: 96px 0;
+    }
+    .cta-section h2 {
+      font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em;
+      font-weight: 600; margin: 0 0 16px;
+    }
+    .cta-section p { color: #57534e; margin: 0 auto 32px; max-width: 540px; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid #e7e5e4; background: #fff;
+      padding: 32px 0;
+    }
+    .footer-inner {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      justify-content: space-between; align-items: center;
+      font-size: 13px; color: #78716c;
+    }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a:hover { color: #1c1917; }
+
+    /* ---------- Animations ---------- */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.7s ease-out both; }
+    .fade-up-delay-1 { animation-delay: 0.1s; }
+    .fade-up-delay-2 { animation-delay: 0.2s; }
+    .fade-up-delay-3 { animation-delay: 0.3s; }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-up { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =================== HEADER =================== -->
+  <header>
+    <div class="container header-inner">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15l-1.9-4.1L5.5 9l4.6-1.4L12 3z"/>
+            <path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">Atelier IA</div>
+          <div class="logo-sub">Estilista personal · IA</div>
+        </div>
+      </div>
+      <a class="header-cta" href="https://github.com/tu-usuario/atelier-ia" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+          <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>
+        </svg>
+        Ver en GitHub
+      </a>
+    </div>
+  </header>
+
+  <!-- =================== HERO =================== -->
+  <section class="hero">
+    <div class="container">
+      <span class="badge fade-up">IA · Colorimetría · Virtual Try-On</span>
+      <h1 class="fade-up fade-up-delay-1">
+        Tu estilista personal,<br>
+        <span class="muted">impulsada por IA.</span>
+      </h1>
+      <p class="lead fade-up fade-up-delay-2">
+        Sube una foto de frente. La IA analiza tu colorimetría y edita tu imagen
+        cambiando solo una cosa en cada variante — pelo, ropa o accesorios —
+        manteniendo tu cara intacta. Al final, te propone sus 3 combinaciones favoritas.
+      </p>
+      <div class="hero-actions fade-up fade-up-delay-3">
+        <a class="btn btn-primary" href="https://github.com/tu-usuario/atelier-ia" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+          Ver código en GitHub
+        </a>
+        <a class="btn btn-secondary" href="#como-funciona">
+          Cómo funciona
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="privacy-banner fade-up fade-up-delay-3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <p>
+          <strong>Aviso de privacidad:</strong> tu foto no se almacena bajo ningún concepto
+          en el servidor. Solo está disponible en memoria mientras la página esté abierta
+          y se envía a la IA únicamente para generar las variantes. Al cerrar la pestaña,
+          todo se borra.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== FEATURES =================== -->
+  <section id="caracteristicas">
+    <div class="container">
+      <div class="section-title">
+        <h2>Características</h2>
+        <p>Todo lo que hace la app, en una sola pantalla.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg>
+          </div>
+          <h3>Análisis de colorimetría</h3>
+          <p>La IA detecta tu tono de piel, cabello y ojos para asignarte una estación cromática (Primavera, Verano, Otoño o Invierno) y propone colores que te favorecen.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+          </div>
+          <h3>Edición real, no generación nueva</h3>
+          <p>Usamos el endpoint de edición de imágenes en vez de generación desde cero. Tu cara, pose y fondo se preservan; solo cambia el atributo que elijas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <h3>Galería precargada</h3>
+          <p>31 variantes en paralelo: 7 peinados + 12 colores + 6 tipos de prenda + 6 accesorios. Navega sin esperar, las tarjetas se van rellenando solas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6-7 6 7"/><path d="M6 13l6 7 6-7"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+          <h3>Top 3 de la IA</h3>
+          <p>La IA propone sus 3 combinaciones favoritas según tu colorimetría y facciones, con razón justificada para cada una.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Privacidad por diseño</h3>
+          <p>Sin base de datos, sin cookies de seguimiento, sin cuentas. Tu foto vive solo en memoria mientras usas la app. Cerrar pestaña = borrar todo.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <h3>100% responsive</h3>
+          <p>Diseño minimalista estilo Apple/Lovable, optimizado para móvil y escritorio. Funciona en cualquier tamaño de pantalla.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== HOW IT WORKS =================== -->
+  <section id="como-funciona" style="background: #fff; border-top: 1px solid #e7e5e4; border-bottom: 1px solid #e7e5e4;">
+    <div class="container">
+      <div class="section-title">
+        <h2>Cómo funciona</h2>
+        <p>Tres pasos. Cero fricción.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Sube tu foto</h3>
+          <p>Foto de frente bien iluminada, fondo neutro si es posible. JPG o PNG, máximo 8 MB. Se procesa en memoria, no se guarda.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>La IA trabaja en paralelo</h3>
+          <p>Analiza tu colorimetría (~20 s) y luego edita tu foto en paralelo, cambiando solo una cosa en cada variante. Concurrencia controlada con retry.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Navega y descubre</h3>
+          <p>Revisa la galería de variantes (van apareciendo solas) y las 3 combinaciones favoritas de la IA. Descarga las que más te gusten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== ARCHITECTURE =================== -->
+  <section id="arquitectura">
+    <div class="container">
+      <div class="section-title">
+        <h2>Arquitectura</h2>
+        <p>Next.js 16 en el frontend y backend. APIs de Z.ai para visión, LLM y edición.</p>
+      </div>
+      <div class="arch-card">
+        <h3>Flujo de datos</h3>
+<pre class="arch-diagram"><span class="comment">Usuario sube foto (→ base64 data URL en memoria, nunca en disco)</span>
+            │
+            ▼
+   POST /api/analyze   ──►  <span class="accent">VLM GLM-4V</span>
+            │                    │
+            │                    ▼
+            │           { colorimetry, person }
+            │
+            ├──► POST /api/recommend ──► <span class="accent">LLM</span> ──► 3 combinaciones
+            │         │
+            │         ▼ (por cada recomendación, en serie)
+            │    POST /api/edit  ──►  <span class="accent">zai.images.generations.edit</span>
+            │         │                <span class="ok">(preserva la cara del usuario)</span>
+            │         ▼
+            │    PNG base64 → tarjeta de recomendación
+            │
+            ▼ (en paralelo, concurrencia=2 + retry exponencial)
+   POST /api/edit (×31)  ──►  <span class="accent">zai.images.generations.edit</span>
+            │                       │
+            │                       ▼
+            │              31 variantes: 7 pelo + 12 colores +
+            │              6 tipos + 6 accesorios. <span class="ok">Cara intacta.</span>
+            ▼
+   Galería se va rellenando + Top 3 arriba</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== TECH STACK =================== -->
+  <section id="stack" style="background: #fff; border-top: 1px solid #e7e5e4; border-bottom: 1px solid #e7e5e4;">
+    <div class="container">
+      <div class="section-title">
+        <h2>Stack tecnológico</h2>
+        <p>Moderno, tipado y sin sorpresas.</p>
+      </div>
+      <div class="tech-grid">
+        <div class="tech-item"><div class="label">Framework</div><div class="value">Next.js 16 (App Router)</div></div>
+        <div class="tech-item"><div class="label">Lenguaje</div><div class="value">TypeScript 5</div></div>
+        <div class="tech-item"><div class="label">Estilos</div><div class="value">Tailwind CSS 4 + shadcn/ui</div></div>
+        <div class="tech-item"><div class="label">Análisis facial</div><div class="value">VLM GLM-4V</div></div>
+        <div class="tech-item"><div class="label">Recomendaciones</div><div class="value">LLM (chat completions)</div></div>
+        <div class="tech-item"><div class="label">Edición de imagen</div><div class="value">zai.images.generations.edit</div></div>
+        <div class="tech-item"><div class="label">Animaciones</div><div class="value">Framer Motion</div></div>
+        <div class="tech-item"><div class="label">Iconos</div><div class="value">Lucide React</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== INSTALL =================== -->
+  <section id="instalacion">
+    <div class="container">
+      <div class="section-title">
+        <h2>Puesta en marcha</h2>
+        <p>Clona, instala, configura y arranca. Cuatro comandos.</p>
+      </div>
+
+      <div class="code-block">
+<span class="comment"># 1. Clonar el repositorio</span>
+git clone https://github.com/tu-usuario/atelier-ia.git
+cd atelier-ia
+
+<span class="comment"># 2. Instalar dependencias</span>
+bun install   <span class="comment"># o: npm install</span>
+
+<span class="comment"># 3. Configurar credenciales de Z.ai</span>
+<span class="comment">#    Crea un archivo .z-ai-config en la raíz con:</span>
+<span class="comment">#    {</span>
+<span class="comment">#      "baseUrl": "https://api.tu-endpoint.com/v1",</span>
+<span class="comment">#      "apiKey": "TU_API_KEY"</span>
+<span class="comment">#    }</span>
+
+<span class="comment"># 4. Arrancar en desarrollo</span>
+bun run dev   <span class="comment"># abre http://localhost:3000</span>
+      </div>
+
+      <p style="text-align:center; color:#78716c; font-size:14px; margin-top:24px;">
+        ¿No tienes cuenta de Z.ai? Consigue una en
+        <a href="https://z.ai" target="_blank" rel="noopener" style="color:#1c1917; text-decoration:underline;">z.ai</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- =================== CTA =================== -->
+  <section class="cta-section" style="background: #1c1917; color: #fafaf9;">
+    <div class="container">
+      <h2>¿Listo para probarlo?</h2>
+      <p>Clona el repo, configura tu API key de Z.ai y empieza a descubrir qué colores y peinados te favorecen.</p>
+      <div class="hero-actions" style="margin-bottom: 0;">
+        <a class="btn btn-secondary" href="https://github.com/tu-usuario/atelier-ia" target="_blank" rel="noopener" style="background: #fafaf9; color: #1c1917; border-color: #fafaf9;">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+          Ver en GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== FOOTER =================== -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        © <span id="year"></span> Atelier IA · Hecho con
+        <a href="https://z.ai" target="_blank" rel="noopener" style="color:#1c1917; text-decoration:underline;">Z.ai</a>
+      </div>
+      <div class="footer-links">
+        <a href="#caracteristicas">Características</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#instalacion">Instalación</a>
+        <a href="https://github.com/tu-usuario/atelier-ia" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Current year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Replace placeholder GitHub URLs with the real repo URL if hosted on GitHub Pages
+    (function() {
+      var host = window.location.host;
+      var path = window.location.pathname;
+      // If we're on a *.github.io domain, replace placeholder URLs
+      var match = host.match(/^([a-z0-9-]+)\.github\.io$/i);
+      if (match) {
+        var user = match[1];
+        // Special case: user.github.io/repo-name/ → repo is repo-name
+        var repoMatch = path.match(/^\/([^/]+)\//);
+        var repo = repoMatch ? repoMatch[1] : 'atelier-ia';
+        var realUrl = 'https://github.com/' + user + '/' + repo;
+        document.querySelectorAll('a[href="https://github.com/tu-usuario/atelier-ia"]').forEach(function(a) {
+          a.href = realUrl;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
